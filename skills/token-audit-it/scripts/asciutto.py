@@ -31,7 +31,7 @@ PATTERNS = [
     ('al-fine-di', r"\b(al fine di|allo scopo di)\b", 'per', 'burocratese'),
     ('nel-caso-in-cui', rf"\b(nel caso in cui|nel caso che|nell{A}eventualità (che|in cui)|qualora)\b", 'se', 'burocratese'),
     ('effettuare', r"\beffettu[a-zàèéìòù]*\b", 'il verbo diretto (fare, verificare, pagare…)', 'burocratese'),
-    ('procedere-a', rf"\bproced(e|o|i|iamo|ete|ono|ere|erei|erebbe|endo|erà|eremo|eranno|uto|eva|evano)\s+({ART}|con|col)\b",
+    ('procedere-a', rf"\bproced(e|o|i|iamo|ete|ono|ere|erei|erebbe|endo|erà|eremo|eranno|uto|eva|evano)\s+{ART}\b",
      "il verbo diretto (procedere all'installazione → installare)", 'burocratese'),
     ('provvedere-a', rf"\bprovved(e|o|i|iamo|ete|ono|ere|endo|erà|eranno|uto)\s+{ART}\b", 'il verbo diretto', 'burocratese'),
     ('in-merito-a', rf"\b(in merito {ART}|per quanto (riguarda|concerne)|relativamente {ART}|in relazione {ART}|con riferimento {ART})\b",
@@ -83,7 +83,18 @@ def words(text):
 
 
 def language(text):
-    """'it', 'en', 'mixed' or '?' (too little text), from common function words."""
+    """'it', 'en', 'mixed', 'ru', 'other' (another script) or '?' (too little text).
+
+    The script is checked first: a Russian answer that quotes a few Italian words must not count as Italian.
+    """
+    letters = re.findall(r'[^\W\d_]', strip_code(text))
+    if letters:
+        cyr = sum('\u0400' <= ch <= '\u04ff' for ch in letters)
+        latin = sum(ch.isascii() or ch in 'àèéìòùÀÈÉÌÒÙ' for ch in letters)
+        if cyr > 0.2 * len(letters):
+            return 'ru'
+        if latin < 0.8 * len(letters):
+            return 'other'
     ws = words(text)
     it = sum(w in IT_WORDS for w in ws); en = sum(w in EN_WORDS for w in ws)
     if it + en < 5:

@@ -5,7 +5,7 @@
 
 <runs-dir>/<task>/<braccio>/answer.md      una risposta (più ripetizioni: <braccio>/run-1/answer.md, run-2/…)
 benchmarks/tasks/<task>/checks.json        {"fatto atteso": "regex"}: la risposta è completa se li contiene tutti
-usage.tsv (facoltativo)                    task, braccio, token della sessione, durata in ms (dalle notifiche dei sub-agenti)
+usage.tsv (facoltativo)                    task, braccio, token della sessione, durata in ms, token di output (dalla trascrizione)
 
 La lunghezza è in parole e caratteri, non in token stimati: il rapporto caratteri/token cambia con la lingua
 e con il codice, e una stima fissa (3,5 caratteri per token) sbaglierebbe proprio sull'italiano.
@@ -47,15 +47,16 @@ def main():
     usage = {}
     if a.usage:
         for line in open(a.usage):
-            t, arm, tok, ms = line.rstrip('\n').split('\t')
-            usage[(t, arm)] = (int(tok), int(ms))
+            f = line.rstrip('\n').split('\t')
+            if len(f) >= 4:
+                usage[(f[0], f[1])] = (int(f[2]), int(f[3]), int(f[4]) if len(f) > 4 and f[4] else None)
     res = defaultdict(list)
     for task, arm, text in answers(a.runs):
         res[(task, arm)].append(grade(task, text))
     tasks = sorted({t for t, _ in res}); arms = sorted({x for _, x in res}, key=lambda x: (x != BASE, x))
     mean = lambda task, arm, k: st.mean(r[k] for r in res[(task, arm)])
-    out = ['| Task | Braccio | Parole | vs senza | Burocratese | Fatti attesi | Mancano | Lingua | Token sessione | Secondi |',
-           '|---|---|---:|---:|---:|---:|---|---|---:|---:|']
+    out = ['| Task | Braccio | Parole | vs senza | Burocratese | Fatti attesi | Mancano | Lingua | Token di output | vs senza | Secondi |',
+           '|---|---|---:|---:|---:|---:|---|---|---:|---:|---:|']
     for t in tasks:
         for arm in arms:
             if (t, arm) not in res:
@@ -64,17 +65,21 @@ def main():
             base = mean(t, BASE, 'words') if (t, BASE) in res else None
             vs = f'{100 * (w / base - 1):+.0f}%' if base and arm != BASE else ''
             miss = '; '.join(sorted({m for r in rs for m in r['missing']})) or '-'
-            tok, ms = usage.get((t, arm), (None, None))
+            tok, ms, ot = usage.get((t, arm), (None, None, None))
+            bo = usage.get((t, BASE), (None, None, None))[2]
+            ovs = f'{100 * (ot / bo - 1):+.0f}%' if ot and bo and arm != BASE else ''
             out.append(f'| {t} | {arm} | {w:.0f} | {vs} | {mean(t, arm, "filler"):.1f} | '
                        f'{sum(r["passed"] for r in rs)}/{sum(r["total"] for r in rs)} | {miss} | '
-                       f'{"/".join(sorted({r["lang"] for r in rs}))} | {tok if tok else ""} | {f"{ms / 1000:.0f}" if ms else ""} |')
-    out += ['', '| Braccio | Parole vs senza (media geometrica) | Burocratese per risposta | Fatti attesi |', '|---|---:|---:|---:|']
+                       f'{"/".join(sorted({r["lang"] for r in rs}))} | {ot or ""} | {ovs} | {f"{ms / 1000:.0f}" if ms else ""} |')
+    out += ['', '| Braccio | Parole vs senza (media geometrica) | Token di output vs senza | Burocratese per risposta | Fatti attesi |', '|---|---:|---:|---:|---:|']
     for arm in arms:
         ts = [t for t in tasks if (t, arm) in res and (t, BASE) in res]
         r = gmean_ratio([(mean(t, arm, 'words'), mean(t, BASE, 'words')) for t in ts])
         fil = st.mean(mean(t, arm, 'filler') for t in ts) if ts else 0
         ok = sum(x['passed'] for t in ts for x in res[(t, arm)]); tot = sum(x['total'] for t in ts for x in res[(t, arm)])
-        out.append(f'| {arm} | {"" if arm == BASE else f"{100 * (r - 1):+.0f}%"} | {fil:.1f} | {ok}/{tot} |')
+        ro = gmean_ratio([(usage.get((t, arm), (0, 0, None))[2], usage.get((t, BASE), (0, 0, None))[2]) for t in ts])
+        fmt = lambda x: '' if arm == BASE or x != x else f'{100 * (x - 1):+.0f}%'
+        out.append(f'| {arm} | {fmt(r)} | {fmt(ro)} | {fil:.1f} | {ok}/{tot} |')
     text = '\n'.join(out)
     print(text)
     if a.out:

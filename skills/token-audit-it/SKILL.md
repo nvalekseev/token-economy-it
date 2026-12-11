@@ -52,8 +52,9 @@ anche se la skill è installata da sola, fuori dal plugin: `asciutto.py` è acca
 
 ## La sezione lingua
 
-- **Lingua delle risposte**: quota dei messaggi dell'assistente in italiano, inglese, misti; `?` sono
-  messaggi troppo brevi per deciderlo.
+- **Lingua delle risposte**: quota dei messaggi dell'assistente in italiano, inglese, misti, russo (`ru`),
+  altro alfabeto (`other`); `?` sono messaggi troppo brevi per deciderlo. Un testo in russo con citazioni
+  italiane conta come `ru`, non come italiano.
 - **Caratteri per token di output**: solo risposte di solo testo (senza tool né thinking), dove
   `output_tokens` è il testo stesso. Più basso = la stessa frase costa più token. Contiene markdown e
   codice, quindi confronta l'italiano con l'inglese della stessa macchina, non con numeri di altri.

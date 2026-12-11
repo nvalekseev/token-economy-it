@@ -28,9 +28,8 @@ una review. Non c'è niente su avvisi di sicurezza, errori e incertezze, che non
 *Qui:* "Taglia parole, non fatti" chiude il file delle regole: la lunghezza dei testi per altre persone
 la decide lo scopo; avvisi, errori e dubbi restano sempre. Nessun tetto sul numero di punti.
 
-**4. Solo inglese.** Regole, esempi e benchmark sono in inglese. Per l'italiano mancano tre cose:
-la stessa frase costa più token (su questa macchina 2,2 caratteri per token di output in italiano
-contro 2,8 in inglese); il gonfiore ha forme proprie (formule da chatbot come "Certo! Ecco…",
+**4. Solo inglese.** Regole, esempi e benchmark sono in inglese. Per l'italiano mancano due cose:
+il gonfiore ha forme proprie (formule da chatbot come "Certo! Ecco…",
 burocratese come "al fine di", "effettuare", "procedere a", "andiamo a vedere"); e c'è il rischio di
 tradurre termini tecnici, nomi e messaggi di errore o di rispondere in due lingue.
 *Qui:* regola 4, tabella del burocratese, sezione "lingua, codice e termini", linter `asciutto.py`,

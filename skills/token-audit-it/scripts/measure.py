@@ -249,9 +249,9 @@ def audit(a):
               100 * beh['whole_cat'] / max(T['calls_main'], 1), 100 * beh['agent'] / max(T['calls_main'], 1),
               100 * beh['shot'] / max(T['calls_main'], 1)))
     if ASC is not None:
-        tot = sum(L['msgs', x] for x in ('it', 'en', 'mixed', '?'))
+        tot = sum(L['msgs', x] for x in ('it', 'en', 'mixed', 'ru', 'other', '?'))
         print('Answer language (main, messages with text): ' + ', '.join(
-            f'{x} {share(L["msgs", x], tot)}' for x in ('it', 'en', 'mixed', '?') if L['msgs', x]))
+            f'{x} {share(L["msgs", x], tot)}' for x in ('it', 'en', 'mixed', 'ru', 'other', '?') if L['msgs', x]))
         cpt = [f'{x} {L["chars", x] / L["out", x]:.2f} ({L["n", x]} text-only answers)' for x in ('it', 'en') if L['out', x]]
         print('Characters per output token, text-only answers: ' + (', '.join(cpt) if cpt else
               'no text-only answers (thinking or tool calls in every message)'))

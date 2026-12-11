@@ -35,14 +35,13 @@ finale sono nuove.
 
 ## Cosa abbiamo misurato
 
-Su Claude Opus 5.5, quattro compiti in italiano, una ripetizione ([RISULTATI.md](RISULTATI.md)):
-le risposte si accorciano di circa un terzo con le regole (−32%) e tutte contengono ancora tutti i fatti
-attesi (26 su 26). Le tre regole originali in inglese danno lo stesso accorciamento (−33%): su questo
-modello la regola sull'italiano ha poco da togliere, perché Opus 5.5 scrive già poco burocratese. Le
-regole in italiano non fanno rispondere in italiano a una domanda in inglese.
-
-Sulle trascrizioni di una macchina, l'italiano costa circa il 25% di token in più per carattere
-(2,20 caratteri per token di output contro 2,76 in inglese).
+Su Claude Opus 5.5, quattro compiti in italiano, una ripetizione ([RISULTATI.md](RISULTATI.md)).
+Tutte le risposte, con e senza regole, contengono tutti i fatti attesi (26 su 26). Il testo finale si
+accorcia di circa un terzo con qualsiasi versione delle regole. **Sui token di output, quelli che si
+pagano (thinking compreso), le tre regole originali in inglese tagliano il 39%, queste regole italiane
+solo l'8%.** Con una ripetizione il rumore è grande, ma l'originale ha speso meno in tutti e quattro i
+compiti: per ora, se conta il costo, le tre regole originali restano la scelta misurata. Le regole in
+italiano non fanno rispondere in italiano a una domanda in inglese.
 
 ## Installazione
 

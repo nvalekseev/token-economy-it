@@ -46,6 +46,7 @@ CLEAN = [
     'Certo che sì, funziona anche senza cache',            # "certo che" non è un\'apertura
     '```python\n# effettuare la verifica al fine di testare\nx = 1\n```',
     'Usa `procedere_al_pagamento()` per il checkout.',
+    'Procedo con il deploy?',
 ]
 for text in CLEAN:
     check(f'pulito: {text[:40]!r}', ids(text) == [])
@@ -53,6 +54,7 @@ for text in CLEAN:
 check('lingua italiana', A.language('Il test fallisce perché manca il mock della cache e il server non risponde.') == 'it')
 check('lingua inglese', A.language('The test fails because the cache mock is missing and the server does not answer.') == 'en')
 check('poco testo = ?', A.language('ok') == '?')
+check('russo con citazioni italiane = ru', A.language('Правило 4 запрещает формулы вроде "al fine di" и "effettuare", а также "Spero sia utile" и "che il test è".') == 'ru')
 s = A.summary('Al fine di verificare, si fa presente che il test va. Spero sia utile.')
 check('summary: conteggi senza testo', s['hits'] == 3 and 'match' not in str(s) and s['chars_saved'] > 0)
 sys.exit(1 if fails else 0)

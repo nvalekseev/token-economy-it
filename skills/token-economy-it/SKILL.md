@@ -7,10 +7,9 @@ license: MIT
 # Economia dei token, in italiano
 
 Ogni parola in più si paga due volte: come output (il token più caro, ~5 volte l'input) e poi a ogni
-chiamata successiva, perché resta nel contesto finché la sessione non viene compattata. In italiano
-la stessa frase costa più token che in inglese: sulle risposte di Claude Code misurate con
-`token-audit-it` su una macchina, 2,2 caratteri per token di output contro 2,8 in inglese. Le formule di cortesia e il
-burocratese la allungano ancora. Queste regole tolgono le parole, non i fatti.
+chiamata successiva, perché resta nel contesto finché la sessione non viene compattata. Le formule
+di cortesia e il burocratese allungano l'italiano senza aggiungere informazione. Queste regole tolgono
+le parole, non i fatti.
 
 Le quattro regole qui sotto arrivano in ogni sessione dal hook del plugin (o dal `CLAUDE.md` del
 progetto). Questa skill aggiunge le forme di risposta, l'elenco del burocratese e il linter: caricala

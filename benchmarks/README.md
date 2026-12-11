@@ -8,7 +8,7 @@ tasks/<compito>/prompt.txt     la richiesta dell'utente
 tasks/<compito>/checks.json    {"fatto atteso": "regex"}
 tasks/<compito>/<file>         i file che il compito legge (retry.py, server.log, VERBALE.md)
 runs/<data-modello>/<compito>/<braccio>/answer.md   le risposte
-runs/<data-modello>/usage.tsv  compito, braccio, token della sessione, durata in ms
+runs/<data-modello>/usage.tsv  compito, braccio, contesto finale, durata in ms, token di output (thinking compreso)
 grade.py                       conta parole, burocratese e fatti attesi
 ```
 
@@ -39,7 +39,9 @@ Do the task as you normally would. When done, write your final reply to the user
 would send them, nothing else) to <cartella>/answer.md. Then reply with just: fatto
 ```
 
-Lancia tutte le corse insieme e annota da ogni notifica i token e la durata in `usage.tsv`.
+Lancia tutte le corse insieme. Prendi i token di output dalla trascrizione di ogni sub-agente (somma di
+`usage.output_tokens` per messaggio): il totale della notifica è quasi tutto prompt di sistema e non dice
+quanto è costata la risposta. Confronta i bracci sui token di output, non solo sulle parole.
 
 **Con `claude -p`** (CLI installata): metti il file delle regole come `CLAUDE.md` nella cartella e lancia
 `claude -p "$(cat prompt.txt)" --output-format json --setting-sources project,local` da lì;

@@ -1,13 +1,17 @@
-review-retry	senza	66927	77265
-review-retry	originale-en	63187	48393
-review-retry	nuova-it	70700	75441
-log-errori	senza	62596	48866
-log-errori	originale-en	57677	23975
-log-errori	nuova-it	62098	30603
-riassunto-verbale	senza	63193	37203
-riassunto-verbale	originale-en	60974	28811
-riassunto-verbale	nuova-it	61132	20060
-email-cliente	senza	63201	43592
-email-cliente	originale-en	61708	41503
-email-cliente	nuova-it	66737	54777
-leak	nuova-it	64149	17371
+review-retry	senza	66874	77157	7937
+review-retry	originale-en	63134	48121	4727
+review-retry	nuova-it	70595	75260	7525
+log-errori	senza	62543	48722	4049
+log-errori	originale-en	57624	23595	1751
+log-errori	nuova-it	62045	30173	2365
+riassunto-verbale	senza	63140	36828	3282
+riassunto-verbale	originale-en	60921	28540	2107
+riassunto-verbale	nuova-it	61079	19836	1534
+email-cliente	senza	63148	43396	4032
+email-cliente	originale-en	61655	41346	3293
+email-cliente	nuova-it	66684	54412	4869
+leak	nuova-it	64096	16972	1479
+review-retry	nuova-it-v2	69595	76321	7857
+log-errori	nuova-it-v2	59410	36310	3464
+riassunto-verbale	nuova-it-v2	58782	29352	3174
+email-cliente	nuova-it-v2	61948	35193	3451

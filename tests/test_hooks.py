@@ -51,6 +51,10 @@ check("sed -n '1,450p' segnalato", read('s7', 'Bash', {'command': "sed -n '1,450
       lambda o: o and 'per 450 righe' in o['additionalContext'])
 check('Read con limit 450 segnalata', read('s8', 'Read', {'file_path': big, 'offset': 1, 'limit': 450}),
       lambda o: o and 'per 450 righe' in o['additionalContext'])
+check('Read da offset 450 senza limit in silenzio', read('s9', 'Read', {'file_path': big, 'offset': 450}), lambda o: o is None)
+proj = os.path.join(tmp, 'proj'); os.makedirs(os.path.join(proj, '.claude'))
+open(os.path.join(proj, '.claude', 'CLAUDE.md'), 'w').write(open(os.path.join(REPO, 'CLAUDE.md')).read())
+check('nessuna iniezione se le regole sono in .claude/CLAUDE.md', run('rules', {'hook_event_name': 'SessionStart', 'cwd': proj}), lambda o: o is None)
 read('s4', 'Read', {'file_path': small, 'offset': 2, 'limit': 3})
 run('rules', {'hook_event_name': 'SessionStart', 'source': 'compact', 'cwd': REPO, 'session_id': 's4'})
 check('la compattazione azzera la cronologia delle letture', read('s4', 'Read', {'file_path': small, 'offset': 2, 'limit': 3}), lambda o: o is None)

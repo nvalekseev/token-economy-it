@@ -14,7 +14,7 @@ import json, os, re, shlex, sys, tempfile, time
 
 try:
     import fcntl
-except ImportError:          # Windows: niente lock, ma la scrittura resta atomica
+except ImportError:          # Windows: niente lock (solo POSIX); la scrittura resta atomica ma Read parallele possono perdere voci
     fcntl = None
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -62,7 +62,8 @@ def rules(inp):
         if os.path.dirname(d) == d:
             break
         d = os.path.dirname(d)
-    paths = [os.path.join(x, n) for x in dirs for n in ('CLAUDE.md', 'AGENTS.md')]
+    names = ('CLAUDE.md', 'AGENTS.md', 'CLAUDE.local.md', os.path.join('.claude', 'CLAUDE.md'))
+    paths = [os.path.join(x, n) for x in dirs for n in names]
     for p in paths + [os.path.expanduser('~/.claude/CLAUDE.md')]:
         try:
             if MARKER in open(p, encoding='utf-8', errors='ignore').read():
@@ -82,7 +83,13 @@ def target(inp):
     """(path, (offset, limit), lines asked or None for the whole file) of a read, or None."""
     tool, ti = inp.get('tool_name'), inp.get('tool_input') or {}
     if tool == 'Read':
-        return ti.get('file_path'), (ti.get('offset'), ti.get('limit')), ti.get('limit')
+        off, lim = ti.get('offset'), ti.get('limit')
+        if lim is None and off:          # dall'offset alla fine del file
+            try:
+                lim = max(line_count(ti.get('file_path')) - int(off) + 1, 0)
+            except (OSError, TypeError, ValueError):
+                lim = None
+        return ti.get('file_path'), (off, ti.get('limit')), lim
     if tool != 'Bash':
         return None
     cmd = ti.get('command') or ''
