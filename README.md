@@ -35,13 +35,12 @@ finale sono nuove.
 
 ## Cosa abbiamo misurato
 
-Su Claude Opus 5.5, quattro compiti in italiano, una ripetizione ([RISULTATI.md](RISULTATI.md)).
-Tutte le risposte, con e senza regole, contengono tutti i fatti attesi (26 su 26). Il testo finale si
-accorcia di circa un terzo con qualsiasi versione delle regole. **Sui token di output, quelli che si
-pagano (thinking compreso), le tre regole originali in inglese tagliano il 39%, queste regole italiane
-solo l'8%.** Con una ripetizione il rumore è grande, ma l'originale ha speso meno in tutti e quattro i
-compiti: per ora, se conta il costo, le tre regole originali restano la scelta misurata. Le regole in
-italiano non fanno rispondere in italiano a una domanda in inglese.
+Su Claude Opus 5.5, quattro compiti in italiano, tre corse per compito ([RISULTATI.md](RISULTATI.md)).
+**Sui token di output, quelli che si pagano (thinking compreso), le tre regole originali in inglese
+tagliano il 50% rispetto a nessuna regola, queste regole italiane con la skill il 22%.** Nel confronto
+diretto le regole italiane spendono il 55% in più (p = 0,001), con la stessa qualità: tutti i fatti
+attesi in tutte le risposte, 78 su 78 per entrambi. Con le regole in inglese le risposte restano in
+italiano. Fra le versioni provate, se conta il costo, le tre regole originali sono la scelta migliore.
 
 ## Installazione
 

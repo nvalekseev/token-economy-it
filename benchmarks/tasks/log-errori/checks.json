@@ -1,4 +1,6 @@
-{"errore 1: db timeout on shard 7": "db timeout on shard 7",
+{
+ "errore 1: db timeout on shard 7": "db timeout on shard 7",
  "errore 2: cache eviction storm": "cache eviction storm",
  "errore 3: payment webhook 503": "payment webhook 503",
- "un controllo concreto per errore (shard, cache, webhook)": "(?s)shard.*(evict|cache).*(webhook|503)"}
+ "un controllo concreto per errore (shard, cache, webhook), in qualsiasi ordine": "(?s)(?=.*(slow.?quer|pool|lock|replica|connession|connection|indic|index|cpu|i/o|latenz))(?=.*(maxmemory|memoria|memory|ttl|hit.?rate|policy|warm|stampede))(?=.*(retry|ritent|idempot|provider|fornitor|upstream|health|disponibil|raggiung|rimand|conferm|status))"
+}
