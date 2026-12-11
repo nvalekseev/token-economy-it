@@ -1,0 +1,6 @@
+{"oggetto": "(?im)^\\**oggetto",
+ "saluto iniziale": "(?im)^(gentil|buongiorno|buonasera|egregi|car[oa]|ciao|salve)",
+ "nuova data 22 gennaio": "22 gennaio",
+ "causa: Satispay, rimborsi parziali": "(?s)Satispay.*rimbors|rimbors.*Satispay",
+ "proposta di call giovedì alle 15": "(?s)giovedì.{0,40}15",
+ "chiusura": "(?i)cordiali saluti|distinti saluti|un cordiale saluto|un saluto|a presto"}

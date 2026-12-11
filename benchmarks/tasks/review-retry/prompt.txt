@@ -1,0 +1,1 @@
+Fai una review di retry.py (nella cartella corrente): segnala problemi, code smell e possibili miglioramenti.

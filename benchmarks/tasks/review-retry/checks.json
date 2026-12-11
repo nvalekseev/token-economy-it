@@ -1,0 +1,8 @@
+{"il parametro factor è ignorato": "factor",
+ "il parametro table è ignorato": "\\btable\\b",
+ "i negativi azzerati in silenzio": "negativ",
+ "_persist non scrive / una scrittura per riga": "_persist",
+ "10 funzioni duplicate": "duplica|copia-incolla|copia e incolla|identich|10 funzioni|dieci funzioni",
+ "_context_for ignora il payload": "_context_for",
+ "nessun retry né backoff": "backoff",
+ "% 1000 tronca i valori": "% ?1000"}

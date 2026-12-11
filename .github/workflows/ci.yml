@@ -1,0 +1,21 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Le copie delle regole e del linter coincidono con la fonte
+        run: python3 -I scripts/sync.py --check
+      - name: Hook su input simulati
+        run: python3 -I tests/test_hooks.py
+      - name: Linter dell'italiano
+        run: python3 -I tests/test_asciutto.py
+      - name: Gli script si avviano
+        run: |
+          python3 -I skills/token-audit-it/scripts/measure.py --help > /dev/null
+          python3 -I benchmarks/grade.py benchmarks/runs/2026-12-11-opus-5.5 > /dev/null
