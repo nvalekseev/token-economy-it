@@ -1,7 +1,7 @@
 {
   "name": "token-economy-it",
   "description": "Economia dei token per agenti che lavorano in italiano: 4 regole sempre attive (output dei tool ridotti, risposte asciutte, file:riga invece di citazioni, niente formule né burocratese), una skill con le forme di risposta e un linter dell'italiano, una skill di audit dei costi. Derivato da gatalifeltd/economizer-skills (MIT).",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": { "name": "nvalekseev" },
   "license": "MIT",
   "keywords": ["token-economy", "italiano", "cost", "burocratese", "context-management", "prompt-cache"],

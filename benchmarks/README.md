@@ -61,7 +61,7 @@ Il JSON ha `result` (la risposta) e `usage.output_tokens`. Questa variante non Ã
 ## Valutare
 
 ```bash
-python3 -I benchmarks/grade.py benchmarks/runs/2026-12-11-opus-5.5 --usage benchmarks/runs/2026-12-11-opus-5.5/usage.tsv --compare originale-en nuova-it-v2
+python3 -I benchmarks/grade.py benchmarks/runs/2026-12-11-opus-5.5 --usage benchmarks/runs/2026-12-11-opus-5.5/usage.tsv --compare originale-en nuova-it-v3
 ```
 
 Stampa una riga per compito e braccio e un riepilogo per braccio (media geometrica di parole e token di

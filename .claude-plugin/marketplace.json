@@ -6,7 +6,7 @@
       "name": "token-economy-it",
       "source": "./",
       "description": "Economia dei token per agenti che lavorano in italiano: regole sempre attive, skill sull'italiano asciutto con linter, audit dei costi.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "author": { "name": "nvalekseev" }
     }
   ]

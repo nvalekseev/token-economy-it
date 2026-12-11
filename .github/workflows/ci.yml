@@ -18,4 +18,4 @@ jobs:
       - name: Gli script si avviano
         run: |
           python3 -I skills/token-audit-it/scripts/measure.py --help > /dev/null
-          python3 -I benchmarks/grade.py benchmarks/runs/2026-12-11-opus-5.5 --usage benchmarks/runs/2026-12-11-opus-5.5/usage.tsv --compare originale-en nuova-it-v2 > /dev/null
+          python3 -I benchmarks/grade.py benchmarks/runs/2026-12-11-opus-5.5 --usage benchmarks/runs/2026-12-11-opus-5.5/usage.tsv --compare originale-en nuova-it-v3 > /dev/null

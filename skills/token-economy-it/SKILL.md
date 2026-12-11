@@ -1,6 +1,6 @@
 ---
 name: token-economy-it
-description: Italian "asciutto" writing for agents - answer shapes with fixed limits, file:line instead of quotes, technical terms and errors left untranslated, and no chatbot formulas or burocratese ("Certo! Ecco…", "Spero di esserti stato utile", "al fine di", "effettuare", "procedere a", "andiamo a vedere"), without cutting facts. Use it when writing or reviewing Italian text for other people (email, documentazione, README, post, messaggio al cliente, verbale), when the user asks for shorter or cheaper answers in Italian ("risposte più brevi", "meno verboso", "vai al punto", "risparmia token", "taglia il superfluo"), and to lint an Italian draft with scripts/asciutto.py. The four always-on rules already reach every session through the plugin hook or CLAUDE.md, so a short Italian chat reply does not need this skill. Not for making documents, emails or posts shorter than their purpose needs.
+description: Italian "asciutto" writing for texts other people will read - email, documentazione, README, post, messaggio al cliente, verbale. Gives the shape each text needs, the chatbot formulas and burocratese to drop ("Certo! Ecco…", "Spero di esserti stato utile", "al fine di", "effettuare", "procedere a", "andiamo a vedere") and a linter for drafts the user asks to check. Use it when writing such a text in Italian, or when the user asks for shorter or cheaper answers in Italian ("risposte più brevi", "meno verboso", "vai al punto", "risparmia token"). Not for chat replies, code reviews, log analysis or summaries: the always-on rules from the plugin hook or CLAUDE.md already cover them, and loading this skill there only adds steps. Not for making a text shorter than its purpose needs.
 license: MIT
 ---
 
@@ -15,15 +15,15 @@ Le quattro regole qui sotto arrivano in ogni sessione dal hook del plugin (o dal
 progetto). Questa skill aggiunge le forme di risposta, l'elenco del burocratese e il linter: caricala
 per testi lunghi o destinati ad altre persone, non per ogni risposta in italiano.
 
-<!-- regole:inizio (copiate da CLAUDE.md con scripts/sync.sh, non modificare qui) -->
+<!-- regole:inizio (copiate da CLAUDE.md con scripts/sync.py, non modificare qui) -->
 # Economia dei token
 
-1. Dagli output dei tool tieni solo i campi che servono; non ricopiare log o file interi.
-2. Rispondi asciutto e strutturato: prima la risposta; domanda chiusa in 1-3 frasi; un punto, una frase; per il codice solo il diff.
-3. Non ripetere il contesto e non citare blocchi lunghi: rimanda a file:riga.
-4. In italiano niente formule né burocratese ("Certo!", "Spero sia utile", "al fine di", "effettuare", "andiamo a vedere"); codice, termini tecnici ed errori restano in originale.
+1. Dagli output dei tool tieni solo i campi che servono; mai log o file interi nella risposta.
+2. Rispondi asciutto e strutturato, con limiti rigidi (≤ N punti, una frase ciascuno, per il codice solo il diff).
+3. Non ripetere il contesto e non citare blocchi lunghi: rimanda, non ricopiare.
+4. In italiano niente formule né burocratese ("Certo!", "Spero sia utile", "al fine di", "effettuare"); codice, termini tecnici ed errori restano in originale.
 
-Taglia parole, non fatti: se l'utente chiede dettagli o il testo è per altre persone (doc, email, post), la lunghezza la decide lo scopo; avvisi di sicurezza, errori e dubbi restano sempre.
+Testi per altre persone (email, doc, post): la lunghezza la decide lo scopo. Avvisi di sicurezza ed errori restano sempre.
 <!-- regole:fine -->
 
 ## Che forma ha una risposta asciutta
@@ -107,7 +107,9 @@ al 22 gennaio: nei test…".
 
 ## Controllare una bozza
 
-Per testi lunghi in italiano (doc, email, post, risposte lunghe), prima di consegnarli:
+Quando l'utente chiede di controllare una bozza, o per un documento lungo che verrà pubblicato
+(README, documentazione, post). Non serve per email brevi e risposte in chat: è un passo in più e su
+un testo corto non trova quasi nulla.
 
 ```bash
 python3 -I <skill-dir>/scripts/asciutto.py bozza.md        # righe da correggere, con la forma proposta

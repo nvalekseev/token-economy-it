@@ -19,14 +19,19 @@ caricarla costa circa 4-5 mila token di contesto.
 cosa fare quando la domanda è una spiegazione. Gli esempi stanno in EXAMPLES.md, che il modello non
 vede. Lo stesso FINDINGS nota che le regole legate a un'azione concreta cambiano il comportamento e
 quelle astratte no.
-*Qui:* la regola 2 dà limiti verificabili (domanda chiusa in 1-3 frasi, un punto una frase, solo il
-diff) e la skill ha una tabella "richiesta → forma" con esempi.
+*Qui:* la skill ha una tabella "richiesta → forma" con esempi, per i testi lunghi. Nelle regole sempre
+attive, invece, una prima versione con limiti più dettagliati (domanda chiusa in 1-3 frasi, un punto una
+frase) costava di più dell'originale; la regola 2 ora riprende "≤ N punti, una frase ciascuno". Su
+questo punto l'originale aveva ragione ([RISULTATI.md](RISULTATI.md)).
 
 **3. Nessuna eccezione.** "Answer terse" vale anche per email, documentazione, post, tutorial e per
 l'utente che chiede "spiegami bene". Un tetto sul numero di punti può far sparire problemi reali da
 una review. Non c'è niente su avvisi di sicurezza, errori e incertezze, che non vanno tagliati.
-*Qui:* "Taglia parole, non fatti" chiude il file delle regole: la lunghezza dei testi per altre persone
-la decide lo scopo; avvisi, errori e dubbi restano sempre. Nessun tetto sul numero di punti.
+*Qui:* l'ultima riga delle regole lascia fuori i testi per altre persone (la lunghezza la decide lo
+scopo) e tiene sempre avvisi di sicurezza ed errori. Una prima versione, più lunga ("Taglia parole, non
+fatti… dubbi restano sempre", nessun tetto sul numero di punti), costava di più senza trovare un fatto in
+più. Il timore che il tetto faccia sparire problemi da una review non si è visto: con le regole attuali
+ogni review ha riportato tutti gli 8 problemi reali.
 
 **4. Solo inglese.** Regole, esempi e benchmark sono in inglese. Per l'italiano mancano due cose:
 il gonfiore ha forme proprie (formule da chatbot come "Certo! Ecco…",

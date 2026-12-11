@@ -11,16 +11,17 @@ aggiunge quello che serve per l'italiano.
 Il testo che arriva in ogni sessione ([CLAUDE.md](CLAUDE.md)):
 
 ```
-1. Dagli output dei tool tieni solo i campi che servono; non ricopiare log o file interi.
-2. Rispondi asciutto e strutturato: prima la risposta; domanda chiusa in 1-3 frasi; un punto, una frase; per il codice solo il diff.
-3. Non ripetere il contesto e non citare blocchi lunghi: rimanda a file:riga.
-4. In italiano niente formule né burocratese ("Certo!", "Spero sia utile", "al fine di", "effettuare", "andiamo a vedere"); codice, termini tecnici ed errori restano in originale.
+1. Dagli output dei tool tieni solo i campi che servono; mai log o file interi nella risposta.
+2. Rispondi asciutto e strutturato, con limiti rigidi (≤ N punti, una frase ciascuno, per il codice solo il diff).
+3. Non ripetere il contesto e non citare blocchi lunghi: rimanda, non ricopiare.
+4. In italiano niente formule né burocratese ("Certo!", "Spero sia utile", "al fine di", "effettuare"); codice, termini tecnici ed errori restano in originale.
 
-Taglia parole, non fatti: se l'utente chiede dettagli o il testo è per altre persone (doc, email, post), la lunghezza la decide lo scopo; avvisi di sicurezza, errori e dubbi restano sempre.
+Testi per altre persone (email, doc, post): la lunghezza la decide lo scopo. Avvisi di sicurezza ed errori restano sempre.
 ```
 
-Le regole 1-3 sono quelle dell'originale, con limiti concreti al posto di "≤ N items". La 4 e la frase
-finale sono nuove.
+Le regole 1-3 riprendono l'originale quasi alla lettera, compreso il tetto "≤ N punti". La 4 e la frase
+finale sono nuove. Una versione precedente, con limiti più dettagliati e "Taglia parole, non fatti… dubbi
+restano sempre", costava il 29% in più senza trovare un fatto in più ([RISULTATI.md](RISULTATI.md)).
 
 ## Cosa c'è
 
@@ -36,11 +37,11 @@ finale sono nuove.
 ## Cosa abbiamo misurato
 
 Su Claude Opus 5.5, quattro compiti in italiano, tre corse per compito ([RISULTATI.md](RISULTATI.md)).
-**Sui token di output, quelli che si pagano (thinking compreso), le tre regole originali in inglese
-tagliano il 50% rispetto a nessuna regola, queste regole italiane con la skill il 22%.** Nel confronto
-diretto le regole italiane spendono il 55% in più (p = 0,001), con la stessa qualità: tutti i fatti
-attesi in tutte le risposte, 78 su 78 per entrambi. Con le regole in inglese le risposte restano in
-italiano. Fra le versioni provate, se conta il costo, le tre regole originali sono la scelta migliore.
+**Sui token di output, quelli che si pagano (thinking compreso), queste regole tagliano il 45% rispetto a
+nessuna regola; le tre regole originali in inglese il 50%.** La differenza fra le due sta nel rumore
+(p = 0,38), e la qualità è la stessa: tutti i fatti attesi in tutte le risposte, 78 su 78. La versione
+precedente di queste regole tagliava solo il 22%. Nella review, con queste regole l'agente verifica
+ancora eseguendo il codice (2 corse su 3), con l'originale no.
 
 ## Installazione
 
