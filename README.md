@@ -1,5 +1,7 @@
 # token-economy-it
 
+[![CI](https://github.com/nvalekseev/token-economy-it/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nvalekseev/token-economy-it/actions/workflows/ci.yml)
+
 Economia dei token per agenti di codice che lavorano in italiano: Claude Code, Cursor, Codex.
 
 Deriva da [gatalifeltd/economizer-skills](https://github.com/gatalifeltd/economizer-skills): ne tiene le
