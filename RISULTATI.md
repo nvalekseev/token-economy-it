@@ -57,6 +57,30 @@ italiane nel contesto) ha avuto risposta in inglese.
 Tutte le risposte e `usage.tsv` sono in [benchmarks/runs/2026-12-11-opus-5.5/](benchmarks/runs/2026-12-11-opus-5.5/):
 `<braccio>/answer.md` è la prima corsa, `<braccio>/run-2/` e `run-3/` le altre.
 
+## Descrizioni delle skill in italiano (14 dicembre 2026)
+
+Dalla versione 0.2.1 le descrizioni delle due skill sono in italiano. Abbiamo rifatto le 12 corse di v3
+con le stesse regole e lo stesso prompt, cambiando solo la descrizione di `token-economy-it` (braccio
+`nuova-it-v3-skill-it`).
+
+- **La skill si carica negli stessi compiti**: nell'email in 3 corse su 3, negli altri compiti mai (0 su
+  9); il linter mai. Come con la descrizione in inglese.
+- **La qualità è la stessa**: 78 fatti attesi su 78. La review ha eseguito `retry.py` in 2 corse su 3,
+  come prima.
+- **I token di output sono scesi**, ma il calo non si può attribuire alla traduzione: −54% rispetto a nessuna
+  regola contro il −45% dell'11 dicembre (−18%, meno in 4 compiti su 4, p = 0,023). Le corse sono di tre
+  giorni dopo e il contesto della prima chiamata è più piccolo di 415 token in ogni corsa, anche se la
+  descrizione italiana è più lunga di quella inglese: è cambiato il prompt di sistema dei sub-agenti. Per
+  isolare l'effetto della descrizione bisogna rifare v3 con la descrizione inglese nello stesso giorno.
+  Il numero di riferimento resta −45%.
+
+| Compito | v3, 11 dicembre | v3 con descrizioni in italiano, 14 dicembre |
+|---|---:|---:|
+| review-retry | 6.146 (5.611-7.153) | 5.354 (3.021-7.285) |
+| log-errori | 1.975 (1.552-2.534) | 1.231 (1.099-1.424) |
+| riassunto-verbale | 1.742 (1.700-1.815) | 1.598 (1.277-1.773) |
+| email-cliente | 1.899 (1.834-2.029) | 1.753 (1.690-1.855) |
+
 ## Testi delle regole a confronto
 
 **v3, attuale** ([CLAUDE.md](CLAUDE.md)):

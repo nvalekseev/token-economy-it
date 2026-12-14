@@ -33,6 +33,8 @@ This project's CLAUDE.md (project instructions; follow them):     ← solo nei b
 …testo delle regole del braccio…
 </CLAUDE.md>
 
+Available skill: token-economy-it — <description dal frontmatter di SKILL.md> Its file is <percorso>/skills/token-economy-it/SKILL.md; use it as you would any available skill.     ← in tutti i bracci
+
 User's request:
 <<<
 …prompt.txt…
