@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Measure where Claude Code spends tokens, from the transcripts on this machine.
+"""Misura dove Claude Code spende i token, dalle trascrizioni su questa macchina.
 
-Read-only over ~/.claude/projects; prints aggregates only, never transcript content.
-Derived from gatalifeltd/economizer-skills tools/measure.py (MIT), with these changes:
-prices are a flag, not an edit; --since defaults to 14 days ago; a language section (share of Italian
-answers, characters per output token by language, Italian filler per 1000 words, via asciutto.py);
-sessions skipped under /tmp are counted, not hidden.
+Legge ~/.claude/projects senza modificarlo e stampa solo aggregati, mai il contenuto delle trascrizioni.
+Deriva da tools/measure.py di gatalifeltd/economizer-skills (MIT), con queste modifiche: i prezzi si
+passano come opzione invece di modificare il codice; --since vale 14 giorni fa; una sezione sulla lingua
+(quota di risposte in italiano, caratteri per token di output, burocratese ogni 1000 parole, con
+asciutto.py); le sessioni saltate sotto /tmp sono contate, non nascoste.
 
-  python3 -I measure.py audit                                     # last 14 days
-  python3 -I measure.py audit  --since 2026-11-10 --until 2026-11-24 --project nesso
-  python3 -I measure.py audit  --marker "Dagli output dei tool"   # were the rules in context?
-  python3 -I measure.py replay --windows 400,450,500,550,600      # auto-compact window model
-  python3 -I measure.py rework --calls 40                         # errors and re-reads after a compaction
-  python3 -I measure.py audit  --prices 3,3.75,6,0.3,15 --usd     # your model's $/MTok
+  python3 -I measure.py audit                                     # ultimi 14 giorni
+  python3 -I measure.py audit  --since 2026-11-10 --until 2026-11-24 --project mio-progetto
+  python3 -I measure.py audit  --marker "Dagli output dei tool"   # le regole erano nel contesto?
+  python3 -I measure.py replay --windows 400,450,500,550,600      # finestra di auto-compattazione
+  python3 -I measure.py rework --calls 40                         # errori e riletture dopo una compattazione
+  python3 -I measure.py audit  --prices 3,3.75,6,0.3,15 --usd     # $/MTok del tuo modello
 
-Shares are of an estimated bill: token counts weighted by --prices (input, cache write 5m, cache write 1h,
-cache read, output, in $/MTok). The default is the price table of the original script.
+Le quote sono di un conto stimato: token pesati con --prices (input, scrittura cache 5m, scrittura cache 1h,
+lettura cache, output, in $/MTok). Il default è la tabella prezzi dello script originale.
 """
 import argparse, glob, importlib.util, json, os, re, statistics as st
 from collections import Counter, defaultdict
@@ -28,6 +28,7 @@ ROOT = os.path.expanduser('~/.claude/projects')
 SHOT = ('screenshot', 'zoom')
 WHOLE_FILE = re.compile(r'^\s*(cat|bat|nl|less|more)\s+[^|<>;&]*$')
 HERE = os.path.dirname(os.path.abspath(__file__))
+LANGS = {'it': 'italiano', 'en': 'inglese', 'mixed': 'misto', 'ru': 'russo', 'other': 'altro alfabeto', '?': 'troppo brevi'}
 
 
 def load_asciutto():
@@ -46,20 +47,20 @@ def args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('cmd', choices=['audit', 'replay', 'rework'])
     p.add_argument('--since', default=(datetime.now(timezone.utc) - timedelta(days=14)).strftime('%Y-%m-%d'),
-                   help='YYYY-MM-DD[THH:MM] (UTC); default 14 days ago')
-    p.add_argument('--until', default='9999', help='YYYY-MM-DD[THH:MM] (UTC), exclusive')
-    p.add_argument('--project', default='', help='only sessions whose working directory contains this text')
-    p.add_argument('--marker', default='', help='audit: count main calls whose context holds this text')
-    p.add_argument('--windows', default='300,350,400,450,500,550,600', help='replay: thresholds in k tokens')
-    p.add_argument('--calls', type=int, default=40, help='rework: calls compared before / after a compaction')
-    p.add_argument('--prices', default='', help='$/MTok: input,write5m,write1h,read,output (default: the original table)')
-    p.add_argument('--include-tmp', action='store_true', help='also read sessions run under /tmp (benchmarks)')
-    p.add_argument('--usd', action='store_true', help='print dollar amounts too')
+                   help='AAAA-MM-GG[THH:MM] (UTC); default 14 giorni fa')
+    p.add_argument('--until', default='9999', help='AAAA-MM-GG[THH:MM] (UTC), escluso')
+    p.add_argument('--project', default='', help='solo le sessioni la cui cartella di lavoro contiene questo testo')
+    p.add_argument('--marker', default='', help='audit: conta le chiamate principali che hanno questo testo nel contesto')
+    p.add_argument('--windows', default='300,350,400,450,500,550,600', help='replay: soglie in migliaia di token')
+    p.add_argument('--calls', type=int, default=40, help='rework: chiamate confrontate prima e dopo una compattazione')
+    p.add_argument('--prices', default='', help='$/MTok: input,write5m,write1h,read,output (default: la tabella dell\'originale)')
+    p.add_argument('--include-tmp', action='store_true', help='legge anche le sessioni avviate sotto /tmp (benchmark)')
+    p.add_argument('--usd', action='store_true', help='stampa anche gli importi in dollari')
     a = p.parse_args()
     if a.prices:
         vals = [float(x) for x in a.prices.split(',')]
         if len(vals) != 5:
-            p.error('--prices needs 5 numbers: input,write5m,write1h,read,output')
+            p.error('--prices vuole 5 numeri: input,write5m,write1h,read,output')
         PRICE.update(zip(('inp', 'w5', 'w1', 'read', 'out'), vals))
     return a
 
@@ -188,7 +189,7 @@ def audit(a):
                     if not (isinstance(b, dict) and b.get('type') == 'tool_use'):
                         continue
                     nm = b.get('name', ''); names[b.get('id')] = nm; inp = b.get('input') or {}
-                    ev.append((n, len(json.dumps(inp)) / CHARS_PER_TOKEN, 'tool inputs'))
+                    ev.append((n, len(json.dumps(inp)) / CHARS_PER_TOKEN, 'input dei tool'))
                     if not (inwin and mid in seen):
                         continue
                     tools[nm] += 1; seen[mid] += 1
@@ -216,61 +217,63 @@ def audit(a):
                         img = sum(1 for x in cc if isinstance(x, dict) and x.get('type') == 'image')
                     nm = names.get(b.get('tool_use_id'), '?')
                     nm = 'mcp:' + nm.split('__')[1] if nm.startswith('mcp__') else nm
-                    ev.append((n, len(s) / CHARS_PER_TOKEN, 'result: ' + nm))
+                    ev.append((n, len(s) / CHARS_PER_TOKEN, 'risultato di ' + nm))
                     if img:
-                        ev.append((n, img * IMAGE_TOKENS, 'images'))
+                        ev.append((n, img * IMAGE_TOKENS, 'immagini'))
         flush()
         language_stats(msgs, L)
 
     calls = T['calls_main'] + T['calls_sub']
     if not calls:
-        print('no calls in window' + (f' ({SKIPPED["tmp"]} sessions under /tmp skipped; --include-tmp reads them)' if SKIPPED['tmp'] else ''))
+        print('nessuna chiamata nel periodo' + (f' ({SKIPPED["tmp"]} sessioni sotto /tmp saltate; --include-tmp le legge)' if SKIPPED['tmp'] else ''))
         return
     usd = (lambda v: f' (${v:,.0f})') if a.usd else (lambda v: '')
-    print(f'Window {a.since} .. {a.until}, {days:.1f} days, {calls:,} calls ({T["calls_main"]:,} main, {T["calls_sub"]:,} subagent)'
-          + (f'; {SKIPPED["tmp"]} sessions under /tmp skipped' if SKIPPED['tmp'] else ''))
-    print(f'Calls per day {calls / days:,.0f}' + usd(T['cost'] / days).replace(')', ' per day)'))
-    print('Bill split: cache read {}, cache write {}, output {}, uncached input {}'.format(
+    print(f'Periodo {a.since} .. {a.until}, {days:.1f} giorni, {calls:,} chiamate ({T["calls_main"]:,} principali, {T["calls_sub"]:,} dei sub-agenti)'
+          + (f'; {SKIPPED["tmp"]} sessioni sotto /tmp saltate' if SKIPPED['tmp'] else ''))
+    print(f'Chiamate al giorno {calls / days:,.0f}' + usd(T['cost'] / days).replace(')', ' al giorno)'))
+    print('Ripartizione del conto: lettura cache {}, scrittura cache {}, output {}, input fuori cache {}'.format(
         *(share(T[k], T['cost']) for k in ('read', 'write', 'out', 'inp'))))
     for kind in ('main', 'sub'):
         xs = ctx[kind]
         if xs:
-            print(f'Context per call, {kind}: mean {st.mean(xs) / 1e3:.0f}k, median {pct(xs, .5) / 1e3:.0f}k, p90 {pct(xs, .9) / 1e3:.0f}k'
-                  + (f', ${T["cost_" + kind] / T["calls_" + kind]:.4f} per call' if a.usd else ''))
+            who = 'principali' if kind == 'main' else 'sub-agenti'
+            print(f'Contesto per chiamata, {who}: media {st.mean(xs) / 1e3:.0f}k, mediana {pct(xs, .5) / 1e3:.0f}k, p90 {pct(xs, .9) / 1e3:.0f}k'
+                  + (f', ${T["cost_" + kind] / T["calls_" + kind]:.4f} per chiamata' if a.usd else ''))
     for th in (400e3, 550e3):
-        print(f'Calls above {th / 1e3:.0f}k: {share(big[(th, "calls")], calls)} of calls, {share(big[(th, "cost")], T["cost"])} of cost')
+        print(f'Chiamate sopra {th / 1e3:.0f}k: {share(big[(th, "calls")], calls)} delle chiamate, {share(big[(th, "cost")], T["cost"])} del costo')
     auto = [p for tr, p in comp if tr == 'auto']
-    print(f'Compactions: {len(comp)} ({len(auto)} auto, median at {pct(auto, .5) / 1e3:.0f}k)')
-    print('Cost by project: ' + ', '.join(f'{k} {share(v, T["cost"])}' for k, v in proj_cost.most_common(8)))
-    print('Models: ' + ', '.join(f'{k} {share(v, calls)}' for k, v in models.most_common(5)))
-    print('Main-session behavior: messages with 2+ tool calls {}, Read with offset/limit {}, Read of the same file and range again {}, '
-          'whole-file cat per 100 calls {:.2f}, Agent per 100 calls {:.2f}, screenshots per 100 calls {:.2f}'.format(
+    print(f'Compattazioni: {len(comp)} ({len(auto)} automatiche, mediana a {pct(auto, .5) / 1e3:.0f}k)')
+    print('Costo per progetto: ' + ', '.join(f'{k} {share(v, T["cost"])}' for k, v in proj_cost.most_common(8)))
+    print('Modelli: ' + ', '.join(f'{k} {share(v, calls)}' for k, v in models.most_common(5)))
+    print('Comportamento nella sessione principale: messaggi con 2+ chiamate a tool {}, Read con offset/limit {}, '
+          'Read ripetute dello stesso file e intervallo {}, cat di file interi ogni 100 chiamate {:.2f}, '
+          'Agent ogni 100 chiamate {:.2f}, screenshot ogni 100 chiamate {:.2f}'.format(
               share(beh['multi_msgs'], beh['tool_msgs']), share(beh['ranged'], beh['read']), share(beh['reread'], beh['read']),
               100 * beh['whole_cat'] / max(T['calls_main'], 1), 100 * beh['agent'] / max(T['calls_main'], 1),
               100 * beh['shot'] / max(T['calls_main'], 1)))
     if ASC is not None:
-        tot = sum(L['msgs', x] for x in ('it', 'en', 'mixed', 'ru', 'other', '?'))
-        print('Answer language (main, messages with text): ' + ', '.join(
-            f'{x} {share(L["msgs", x], tot)}' for x in ('it', 'en', 'mixed', 'ru', 'other', '?') if L['msgs', x]))
-        cpt = [f'{x} {L["chars", x] / L["out", x]:.2f} ({L["n", x]} text-only answers)' for x in ('it', 'en') if L['out', x]]
-        print('Characters per output token, text-only answers: ' + (', '.join(cpt) if cpt else
-              'no text-only answers (thinking or tool calls in every message)'))
+        tot = sum(L['msgs', x] for x in LANGS)
+        print('Lingua delle risposte (sessione principale, messaggi con testo): ' + ', '.join(
+            f'{LANGS[x]} {share(L["msgs", x], tot)}' for x in LANGS if L['msgs', x]))
+        cpt = [f'{LANGS[x]} {L["chars", x] / L["out", x]:.2f} ({L["n", x]} risposte)' for x in ('it', 'en') if L['out', x]]
+        print('Caratteri per token di output, risposte di solo testo: ' + (', '.join(cpt) if cpt else
+              'nessuna risposta di solo testo (thinking o tool in ogni messaggio)'))
         if L['words_it']:
             top = sorted(((k[1], v) for k, v in L.items() if isinstance(k, tuple) and k[0] == 'hit'), key=lambda kv: -kv[1])[:6]
-            print(f'Italian filler and burocratese: {1000 * L["hits_it"] / L["words_it"]:.1f} per 1000 words'
-                  + (' (most frequent: ' + ', '.join(f'{k} {v}' for k, v in top) + ')' if top else ''))
+            print(f'Formule e burocratese nelle risposte in italiano: {1000 * L["hits_it"] / L["words_it"]:.1f} ogni 1000 parole'
+                  + (' (le più frequenti: ' + ', '.join(f'{k} {v}' for k, v in top) + ')' if top else ''))
     else:
-        print('Answer language: asciutto.py not found next to this script; language section skipped')
+        print('Lingua delle risposte: asciutto.py non è accanto a questo script, sezione saltata')
     if a.marker:
-        print(f'Main calls with the marker text in context: {share(marked["with"], marked["with"] + marked["without"])}')
-    print('Cache read by content (estimate, share of cache-read cost): ' + ', '.join(
+        print(f'Chiamate principali con il testo del marker nel contesto: {share(marked["with"], marked["with"] + marked["without"])}')
+    print('Lettura cache per contenuto (stima, quota del costo di lettura cache): ' + ', '.join(
         f'{k} {share(v, T["read"])}' for k, v in content.most_common(10)))
-    print('Top tools by calls: ' + ', '.join(f'{k} {v}' for k, v in tools.most_common(20)))
+    print('Tool più chiamati: ' + ', '.join(f'{k} {v}' for k, v in tools.most_common(20)))
     mcp = Counter()
     for k, v in tools.items():
         if k.startswith('mcp__'):
             mcp[k.split('__')[1]] += v
-    print('MCP servers by calls: ' + (', '.join(f'{k} {v}' for k, v in mcp.most_common()) or 'none'))
+    print('Chiamate per server MCP: ' + (', '.join(f'{k} {v}' for k, v in mcp.most_common()) or 'nessuna'))
     if shape:
         tl = []
         def find(x):
@@ -285,8 +288,8 @@ def audit(a):
                     find(v)
         find(shape.get('shape'))
         sizes = sorted(((len(json.dumps(t)), t.get('name', '?')) for t in tl), reverse=True)
-        print(f'Tool schemas in the latest main request: {len(sizes)} tools, ~{sum(s for s, _ in sizes) / CHARS_PER_TOKEN / 1e3:.1f}k tokens per call; largest: '
-              + ', '.join(f'{nm} {s / CHARS_PER_TOKEN / 1e3:.1f}k ({tools.get(nm, 0)} calls)' for s, nm in sizes[:8]))
+        print(f'Schemi dei tool nell\'ultima richiesta principale: {len(sizes)} tool, ~{sum(s for s, _ in sizes) / CHARS_PER_TOKEN / 1e3:.1f}k token per chiamata; i più grandi: '
+              + ', '.join(f'{nm} {s / CHARS_PER_TOKEN / 1e3:.1f}k ({tools.get(nm, 0)} chiamate)' for s, nm in sizes[:8]))
 
 
 def main_sequences(a, with_compactions=False):
@@ -322,7 +325,7 @@ def replay(a):
     POST, SUMMARY, BUFFER = 92e3, 15e3, 32e3   # context after a compaction, summary output, trigger = window - buffer
     seqs = [[c['ctx'] for c in s] for s in main_sequences(a)]
     if not seqs:
-        print('no main sessions in window'); return
+        print('nessuna sessione principale nel periodo'); return
     def run(T):
         total = 0; comps = 0; heavy = 0
         for s in seqs:
@@ -339,11 +342,12 @@ def replay(a):
         return total, comps, heavy
     ws = [int(w) * 1000 for w in a.windows.split(',')]
     ref = run(max(ws))[0]
-    print(f'{len(seqs)} main sessions, {sum(map(len, seqs)):,} calls. Cache read + compaction cost vs a {max(ws) // 1000}k window '
-          '(lost detail after a compaction is not modeled; windows above the one in use are not visible in the data):')
+    print(f'{len(seqs)} sessioni principali, {sum(map(len, seqs)):,} chiamate. Costo di lettura cache e compattazioni rispetto '
+          f'a una finestra di {max(ws) // 1000}k (il dettaglio perso dopo una compattazione non è nel modello; '
+          'le finestre più grandi di quella in uso non si vedono nei dati):')
     for w in ws:
         c, n, h = run(w)
-        print(f'  {w // 1000}k: {100 * (c / ref - 1):+.1f}%, {n} extra compactions, {h} sessions with 3+' + (f', ${c:,.0f}' if a.usd else ''))
+        print(f'  {w // 1000}k: {100 * (c / ref - 1):+.1f}%, {n} compattazioni in più, {h} sessioni con 3 o più' + (f', ${c:,.0f}' if a.usd else ''))
 
 
 def rework(a):
@@ -361,12 +365,12 @@ def rework(a):
                     side['cost'] += c['cost']; side['err'] += c['err']
                     side['reread'] += sum(r in early for r in c['reads'])
     if not n:
-        print('no auto compactions with enough calls on both sides'); return
-    print(f'{n} auto compactions, {K} main calls before vs after each (means per compaction):')
-    print(f'  tool errors {B["err"] / n:.2f} -> {A["err"] / n:.2f}; reads of files read earlier {B["reread"] / n:.2f} -> {A["reread"] / n:.2f}; '
-          f'cost of the {K} calls after = {share(A["cost"], B["cost"])} of the {K} before'
+        print('nessuna compattazione automatica con abbastanza chiamate prima e dopo'); return
+    print(f'{n} compattazioni automatiche, {K} chiamate principali prima e dopo ciascuna (medie per compattazione):')
+    print(f'  errori dei tool {B["err"] / n:.2f} -> {A["err"] / n:.2f}; letture di file già letti {B["reread"] / n:.2f} -> {A["reread"] / n:.2f}; '
+          f'costo delle {K} chiamate dopo = {share(A["cost"], B["cost"])} delle {K} prima'
           + (f' (${A["cost"] / n:.2f} vs ${B["cost"] / n:.2f})' if a.usd else ''))
-    print('  Rising errors or re-reads after compactions mean lost detail; weigh them against the replay saving.')
+    print('  Più errori o riletture dopo le compattazioni vogliono dire dettaglio perso: pesali contro il risparmio di replay.')
 
 
 if __name__ == '__main__':

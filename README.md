@@ -33,7 +33,7 @@ restano sempre", costava il 29% in più senza trovare un fatto in più ([RISULTA
 | [`hooks/`](hooks/economy.py) | mette le regole in ogni sessione e sub-agente; segnala letture intere di file lunghi e letture ripetute |
 | [`skills/token-economy-it`](skills/token-economy-it/SKILL.md) | forme di risposta, tabella del burocratese, lingua e termini tecnici, quando non accorciare |
 | [`asciutto.py`](skills/token-economy-it/scripts/asciutto.py) | linter dell'italiano: trova formule, burocratese e riempitivi in una bozza |
-| [`skills/token-audit-it`](skills/token-audit-it/SKILL.md) | misura dove vanno token e soldi su questa macchina, anche per lingua, e guida le modifiche |
+| [`skills/token-audit-it`](skills/token-audit-it/SKILL.md) | misura dove vanno token e soldi su questa macchina, con una sezione sulle risposte in italiano, e guida le modifiche |
 | [`benchmarks/`](benchmarks/) | quattro compiti in italiano con controlli di qualità |
 
 ## Cosa abbiamo misurato

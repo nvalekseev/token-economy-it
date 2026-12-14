@@ -1,6 +1,6 @@
 ---
 name: token-audit-it
-description: Measure where Claude Code tokens and money go on this machine, in Italian or any language, pick the top three levers, apply only the ones the owner approves, and re-measure. Includes a language section - share of Italian answers, characters per output token by language, Italian filler and burocratese per 1000 words. Use for "audit dei token", "perché Claude Code costa tanto", "dove vanno i token", "quanto costano le risposte in italiano", cache cost, compaction window, which tools, plugins or MCP servers to turn off, or to check whether the token-economy-it rules work.
+description: Misura dove vanno i token e i soldi di Claude Code su questa macchina, sceglie le tre leve più grandi, applica solo quelle che il proprietario approva e misura di nuovo. Ha una sezione sull'italiano: quota delle risposte in italiano, caratteri per token di output rispetto all'inglese, formule e burocratese ogni 1000 parole. Usala per "audit dei token", "perché Claude Code costa tanto", "dove vanno i token", "quanto costano le risposte in italiano", costo della cache, finestra di compattazione, quali tool, plugin o server MCP spegnere, o per verificare se funzionano le regole di token-economy-it.
 license: MIT
 ---
 
@@ -52,13 +52,13 @@ anche se la skill è installata da sola, fuori dal plugin: `asciutto.py` è acca
 
 ## La sezione lingua
 
-- **Lingua delle risposte**: quota dei messaggi dell'assistente in italiano, inglese, misti, russo (`ru`),
-  altro alfabeto (`other`); `?` sono messaggi troppo brevi per deciderlo. Un testo in russo con citazioni
-  italiane conta come `ru`, non come italiano.
+- **Lingua delle risposte**: quota dei messaggi dell'assistente in italiano, inglese, misto, russo e altro
+  alfabeto; «troppo brevi» sono i messaggi troppo corti per decidere. Un testo in russo con citazioni
+  italiane conta come russo, non come italiano.
 - **Caratteri per token di output**: solo risposte di solo testo (senza tool né thinking), dove
   `output_tokens` è il testo stesso. Più basso = la stessa frase costa più token. Contiene markdown e
   codice, quindi confronta l'italiano con l'inglese della stessa macchina, non con numeri di altri.
 - **Burocratese ogni 1000 parole**: conteggio di `asciutto.py` sulle risposte italiane, con le
   espressioni più frequenti (solo il nome dell'espressione, mai il testo).
 
-Per le altre leve e i numeri di riferimento vedi il [PLAYBOOK dell'originale](https://github.com/gatalifeltd/economizer-skills/blob/main/PLAYBOOK.md).
+Per le altre leve e i numeri di riferimento vedi il [PLAYBOOK dell'originale](https://github.com/gatalifeltd/economizer-skills/blob/main/PLAYBOOK.md) (in inglese).
